@@ -12,10 +12,10 @@ A long-only mean-reversion trading bot built for the
 ## Strategy
 
 - Keep a rolling 60-minute mean of closes.
-- Buy with 50% of cash when the close dips at least 0.35% below the mean.
-- Sell the whole position when the price reverts to at least 0.40% above
-  the mean, when a 2% stop-loss against the entry price trips, or after
-  240 bars in the trade.
+- Buy with 50% of cash when the close dips at least 0.55% below the mean.
+- Sell the whole position when the price reverts to at least 0.60% above
+  the mean, when a 2.5% stop-loss against the entry price trips, or after
+  180 bars in the trade.
 - A 12% peak-equity drawdown guard halts new entries, and a 15-bar
   cooldown after each close avoids paying a second round trip on the
   same dip.

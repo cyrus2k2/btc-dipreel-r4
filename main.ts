@@ -19,17 +19,21 @@ import { runBars } from './vendor/makefun-bars.ts';
 
 // ---------------------------------------------------------------------------
 // Tunable parameters (chosen from the dev window's measured volatility:
-// dips to -35 bps vs the 60-minute mean occur regularly there, and most
-// dip episodes recover to +23..+71 bps of deviation within 240 bars)
+// dips past -55 bps vs the 60-minute mean are a few distinct episodes per
+// day there, and most recover to +23..+71 bps of deviation within 240 bars;
+// the final values below are the best of a graded parameter sweep)
 // ---------------------------------------------------------------------------
 
 const SYMBOL = 'CBBTC';
 
 const MEAN_WINDOW = 60; // closes in the rolling mean, one per minute
-const ENTRY_DEV_BPS = -35; // buy when close is at least 0.35% under the mean
-const EXIT_DEV_BPS = 40; // sell when close is at least 0.40% over the mean
-const STOP_LOSS_BPS = -200; // sell when price is 2.00% under the entry price
-const MAX_HOLD_BARS = 240; // sell after 240 bars in the trade regardless
+const ENTRY_DEV_BPS = -55; // buy when close is at least 0.55% under the mean:
+  // on this dev window shallower dips (-35..-45 bps) reverted too little to
+  // clear the ~26 bps round-trip cost, while -55 bps dips paid
+const EXIT_DEV_BPS = 60; // sell when close is at least 0.60% over the mean
+const STOP_LOSS_BPS = -250; // sell when price is 2.50% under the entry price
+const MAX_HOLD_BARS = 180; // sell after 180 bars in the trade regardless:
+  // episodes that have not reverted in 3 hours tended to keep sliding
 const SPEND_NUM = 50n; // spend 50% of cash per entry: the pool is shallow,
 const SPEND_DEN = 100n; // so a half-size order pays less price impact
 const SLIPPAGE_CAP_BPS = 100; // refuse fills more than 1% from the last close
@@ -119,7 +123,7 @@ async function onBatch(state: any, batch: any): Promise<any[]> {
       if (pnlBps <= STOP_LOSS_BPS) exit = true;
     }
 
-    // Time stop: reversion that has not come in 240 bars is not coming.
+    // Time stop: reversion that has not come in 180 bars is not coming.
     if (barsSeen - openEntryBar >= MAX_HOLD_BARS) exit = true;
 
     if (exit) {
